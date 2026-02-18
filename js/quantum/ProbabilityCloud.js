@@ -117,18 +117,40 @@ const ProbabilityCloud = (function() {
     pointsPerElectron = pointsPerElectron || 10000;
     excitationLevel = excitationLevel || 0;
 
+    console.log('[ProbabilityCloud] Generating cloud for', element.symbol, 'Z=' + element.z, 
+                'excitation=' + excitationLevel, 'points=' + pointsPerElectron);
+
     // Get unique orbitals with electron counts
     const orbitals = QuantumNumbers.getOccupiedOrbitals(element);
 
     const clouds = [];
 
+    // Find the highest n value (outermost shell) for excitation
+    let maxN = 0;
     for (const orbital of orbitals) {
+      if (orbital.n > maxN) maxN = orbital.n;
+    }
+
+    for (let i = 0; i < orbitals.length; i++) {
+      const orbital = orbitals[i];
       let { n, l, count } = orbital;
 
-      // Apply excitation: bump outermost electrons to higher n
-      if (excitationLevel > 0 && orbital === orbitals[orbitals.length - 1]) {
-        n = n + excitationLevel;
-        if (n > 7) n = 7; // Cap at 7th period
+      // Apply excitation: bump outermost shell electrons to higher n
+      // Only apply to the highest n orbital
+      if (excitationLevel > 0 && n === maxN) {
+        // For ionization (level 3), reduce electron count
+        if (excitationLevel === 3) {
+          console.log('[ProbabilityCloud] Ionizing:', orbital.label, 'removing 1 electron');
+          count = Math.max(0, count - 1); // Remove one electron
+          if (count === 0) continue; // Skip this orbital if no electrons left
+        } else {
+          // For excitation (level 1 or 2), promote to higher n
+          const newN = n + excitationLevel;
+          const labels = ['s', 'p', 'd', 'f', 'g', 'h', 'i'];
+          console.log('[ProbabilityCloud] Exciting:', orbital.label, '→', newN + labels[l]);
+          n = newN;
+          if (n > 10) n = 10; // Cap at reasonable orbital
+        }
       }
 
       // Effective nuclear charge (Slater's rules)

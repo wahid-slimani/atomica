@@ -106,9 +106,12 @@ const SceneManager = (function() {
 
     currentElement = element;
 
-    const quality = opts.quality || currentQuality;
+    const quality = opts.quality !== undefined ? opts.quality : currentQuality;
     const qualitySettings = CONSTANTS.QUALITY[quality] || CONSTANTS.QUALITY.high;
-    const excitation = opts.excitation || currentExcitation;
+    const excitation = opts.excitation !== undefined ? opts.excitation : currentExcitation;
+    
+    // Update current settings
+    currentQuality = quality;
     currentExcitation = excitation;
 
     // Determine geometry detail based on quality
@@ -284,6 +287,7 @@ const SceneManager = (function() {
   function getRenderer() { return renderer; }
   function getControls() { return controls; }
   function getCurrentElement() { return currentElement; }
+  function getCurrentExcitation() { return currentExcitation; }
 
   /**
    * Dispose everything
@@ -323,6 +327,7 @@ const SceneManager = (function() {
     getRenderer,
     getControls,
     getCurrentElement,
+    getCurrentExcitation,
     onResize,
     dispose,
   };

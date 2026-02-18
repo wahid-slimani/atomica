@@ -167,7 +167,9 @@
       if (overlay) overlay.style.display = '';
       requestAnimationFrame(function() {
         setTimeout(function() {
-          SceneManager.loadElement(data.z);
+          // Maintain current excitation level when switching elements
+          var currentExcitation = SceneManager.getCurrentExcitation ? SceneManager.getCurrentExcitation() : 0;
+          SceneManager.loadElement(data.z, { excitation: currentExcitation });
         }, 0);
       });
     });

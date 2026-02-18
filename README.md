@@ -8,7 +8,7 @@
 
 **A research-grade 3D quantum atom visualization application with accurate physics**
 
-[Live Demo](#) | [Documentation](#features) | [Report Bug](#) | [Request Feature](#)
+[Live Demo](https://atomica-seven.vercel.app/)
 
 </div>
 
@@ -159,8 +159,7 @@ atomica/
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/wahid-heisenberg/atomica.git
-   cd atomica
+   git clone https://github.com/wahid-slimani/atomica.git
    ```
 
 2. **Serve locally**
@@ -325,7 +324,7 @@ Contributions are welcome! Here's how you can help:
 
 **Wahid Slimani**
 
-- 📧 Email: [Contact](tel:+213658643819)
+- 📧 Email: wahidslimani20002@gmail.com
 - 💼 LinkedIn: [wahid-slimani-816953224](https://www.linkedin.com/in/wahid-slimani-816953224/)
 - 📷 Instagram: [@wahid.slimani](https://www.instagram.com/wahid.slimani/)
 

@@ -155,7 +155,15 @@ const ControlPanel = (function() {
 
         var el = SceneManager.getCurrentElement();
         if (el) {
-          SceneManager.loadElement(el.z, { excitation: level });
+          console.log('[ControlPanel] Excitation level changed to:', level);
+          // Show loading overlay during excitation rebuild
+          var overlay = document.getElementById('atom-loading-overlay');
+          if (overlay) overlay.style.display = '';
+          requestAnimationFrame(function() {
+            setTimeout(function() {
+              SceneManager.loadElement(el.z, { excitation: level });
+            }, 0);
+          });
         }
       });
     });
