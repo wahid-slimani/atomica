@@ -152,6 +152,26 @@
     --periodic-height: 200px;
   }
 
+  /* Adjust app layout to accommodate PT and credits */
+  .app-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  /* Main content should not take all space */
+  .main-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  /* Viewport container should fit within available space */
+  .viewport-container {
+    flex: 1;
+    min-height: 0;
+  }
+
   /* Show mobile info overlay */
   .mobile-info-overlay {
     display: flex;
@@ -169,6 +189,7 @@
   .top-bar {
     padding: 0 var(--sp-2);
     justify-content: space-between;
+    flex-shrink: 0;
   }
 
   .top-bar-right {
@@ -207,6 +228,25 @@
   .panel-left.open,
   .panel-right.open {
     transform: translateX(0);
+  }
+
+  /* Ensure periodic table is visible on mobile */
+  .periodic-table-container {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    max-height: var(--periodic-height);
+    min-height: 36px;
+    z-index: 1;
+    position: relative;
+  }
+
+  /* Ensure credits bar is visible on mobile */
+  .credits-bar {
+    display: flex;
+    flex-shrink: 0;
+    z-index: 1;
+    position: relative;
   }
 
   /* Periodic table responsive grid */
