@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title data-i18n="app.title">ATOMICA — Quantum Atom Simulator</title>
+  <meta name="description" content="Research-grade 3D quantum atom simulator with real Schrödinger equation solutions" />
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/variables.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Three.js r158 — local ES modules with import map -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./lib/three.module.js"
+    }
+  }
+  </script>
+  <!-- Bridge: loads Three.js + addons as ES modules, exposes window.THREE -->
+  <script type="module" src="lib/three-bridge.js"></script>
+</head>
+<body>
+  <!-- ═══ LOADING SCREEN ═══ -->
+  <div id="loading-screen">
+    <div class="loader-content">
+      <div class="atom-loader">
+        <div class="nucleus-dot"></div>
+        <div class="orbit-ring ring-1"></div>
+        <div class="orbit-ring ring-2"></div>
+        <div class="orbit-ring ring-3"></div>
+      </div>
+      <h1 class="loader-title">ATOMICA</h1>
+      <p class="loader-subtitle" data-i18n="loading.subtitle">Initializing Quantum Engine...</p>
+      <div class="progress-bar">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+      <p id="loading-status" class="loading-status">Loading physics constants...</p>
+      <p class="loader-credits" style="margin-top: 20px; font-size: 12px; color: rgba(100, 255, 218, 0.6);">
+        Made by <strong style="color: rgba(100, 255, 218, 0.9);">Wahid Slimani</strong>
+      </p>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN APPLICATION ═══ -->
+  <div id="app" class="app-container" style="display:none;">
+
+    <!-- ─── TOP BAR ─── -->
+    <header class="top-bar">
+      <div class="top-bar-left">
+        <!-- Burger menu for mobile -->
+        <button id="btn-burger" class="icon-btn burger-btn" title="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <h1 class="app-logo">ATOMICA</h1>
+        
+      </div>
+      <div class="top-bar-center">
+        <div class="element-display">
+          <span id="current-element-symbol" class="element-symbol-large">H</span>
+          <span id="current-element-name" class="element-name-display" data-i18n="elements.hydrogen">Hydrogen</span>
+          <span id="current-element-z" class="element-z-display">Z = 1</span>
+        </div>
+      </div>
+      <div class="top-bar-right">
+        <div class="language-switcher">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="fr">FR</button>
+          <button class="lang-btn" data-lang="ar">عر</button>
+          <button class="lang-btn" data-lang="kab">Tam</button>
+        </div>
+        <button id="btn-fullscreen" class="icon-btn" title="Fullscreen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3"/>
+          </svg>
+        </button>
+        <!-- Mobile right panel toggle -->
+        <button id="btn-info" class="icon-btn info-btn" title="Quantum Info">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ─── MAIN CONTENT ─── -->
+    <div class="main-content">
+
+      <!-- Panel reopen tabs (visible when collapsed on desktop) -->
+      <button id="reopen-left" class="panel-reopen left" title="Open Controls">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button id="reopen-right" class="panel-reopen right" title="Open Quantum State">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+
+      <!-- LEFT PANEL: Controls -->
+      <aside class="panel panel-left" id="panel-left">
+        <div class="panel-header">
+          <h2 data-i18n="panel.controls">Controls</h2>
+          <button class="panel-toggle" data-target="panel-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+        </div>
+        <div class="panel-body">
+
+          <!-- Visualization Mode -->
+          <div class="control-group">
+            <label data-i18n="controls.vizMode">Visualization Mode</label>
+            <div class="btn-group" id="viz-mode-group">
+              <button class="btn-toggle active" data-mode="cloud" data-i18n="controls.cloud" data-tooltip-key="tooltip.cloud" title="Probability density |ψ|² — shows where electrons are most likely found">Probability Cloud</button>
+              <button class="btn-toggle" data-mode="phase" data-i18n="controls.phase" data-tooltip-key="tooltip.phase" title="Wavefunction sign — blue (+ψ) and orange (−ψ) lobes">Phase</button>
+              <button class="btn-toggle" data-mode="decompose" data-i18n="controls.decompose" data-tooltip-key="tooltip.decompose" title="Individual orbital subshells colored by type (s/p/d/f)">Orbitals</button>
+              <button class="btn-toggle" data-mode="energy" data-i18n="controls.energy" data-tooltip-key="tooltip.energy" title="Grotrian energy level diagram overlay">Energy</button>
+              <button class="btn-toggle" data-mode="cross" data-i18n="controls.cross" data-tooltip-key="tooltip.cross" title="2D cross-section slice through the electron cloud">Cross-Section</button>
+            </div>
+          </div>
+
+          <!-- Particle Count -->
+          <div class="control-group">
+            <label data-i18n="controls.particles">Particle Density</label>
+            <input type="range" id="particle-density" min="10000" max="500000" value="100000" step="10000" />
+            <span id="particle-count-display" class="range-value">100,000</span>
+          </div>
+
+          <!-- Cloud Opacity -->
+          <div class="control-group">
+            <label data-i18n="controls.opacity">Cloud Opacity</label>
+            <input type="range" id="cloud-opacity" min="0.1" max="1.0" value="0.7" step="0.05" />
+            <span id="opacity-display" class="range-value">0.70</span>
+          </div>
+
+          <!-- Point Size -->
+          <div class="control-group">
+            <label data-i18n="controls.pointSize">Point Size</label>
+            <input type="range" id="point-size" min="1" max="6" value="2.5" step="0.5" />
+            <span id="point-size-display" class="range-value">2.5</span>
+          </div>
+
+          <!-- Nucleus Toggle -->
+          <div class="control-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="show-nucleus" checked />
+              <span data-i18n="controls.showNucleus">Show Nucleus</span>
+            </label>
+          </div>
+
+          <!-- Auto-Rotate -->
+          <div class="control-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="auto-rotate" checked />
+              <span data-i18n="controls.autoRotate">Auto-Rotate</span>
+            </label>
+          </div>
+
+          <!-- Measurement Tools -->
+          <div class="control-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="measure-toggle" />
+              <span data-i18n="controls.measure">Measure Density</span>
+            </label>
+          </div>
+
+          <!-- Excitation -->
+          <div class="control-group">
+            <label data-i18n="controls.excitation">Excitation Level</label>
+            <div class="excitation-controls">
+              <button id="btn-ground" class="btn-sm active" data-i18n="controls.ground">Ground</button>
+              <button id="btn-excite1" class="btn-sm" data-i18n="controls.excite1">n+1</button>
+              <button id="btn-excite2" class="btn-sm" data-i18n="controls.excite2">n+2</button>
+              <button id="btn-ionize" class="btn-sm btn-danger" data-i18n="controls.ionize">Ionize</button>
+            </div>
+          </div>
+
+          <!-- Slice Controls -->
+          <div class="control-group" id="slice-controls" style="display:none;">
+            <label data-i18n="controls.slicePlane">Slice Plane</label>
+            <div class="btn-group">
+              <button class="btn-toggle active" data-slice="xy">XY</button>
+              <button class="btn-toggle" data-slice="xz">XZ</button>
+              <button class="btn-toggle" data-slice="yz">YZ</button>
+            </div>
+            <label data-i18n="controls.slicePos">Slice Position</label>
+            <input type="range" id="slice-position" min="-10" max="10" value="0" step="0.1" />
+          </div>
+
+          <!-- Quality Preset -->
+          <div class="control-group">
+            <label data-i18n="controls.quality">Quality Preset</label>
+            <select id="quality-preset">
+              <option value="low" data-i18n="controls.low">Low (Mobile)</option>
+              <option value="medium" selected data-i18n="controls.medium">Medium</option>
+              <option value="high" data-i18n="controls.high">High</option>
+              <option value="ultra" data-i18n="controls.ultra">Ultra (Research)</option>
+            </select>
+          </div>
+
+        </div>
+      </aside>
+
+      <!-- CENTER: 3D Canvas -->
+      <div class="viewport-container" id="viewport">
+        <canvas id="render-canvas"></canvas>
+
+        <!-- Loading overlay for element switching -->
+        <div id="atom-loading-overlay" class="atom-loading-overlay" style="display:none;">
+          <div class="atom-loading-spinner"></div>
+        </div>
+
+        <!-- Mobile-only: Language & Element Info Overlay -->
+        <div class="mobile-info-overlay">
+          <div class="mobile-element-display">
+            <span id="mobile-element-symbol" class="mobile-element-symbol">H</span>
+            <div class="mobile-element-text">
+              <span id="mobile-element-name" class="mobile-element-name">Hydrogen</span>
+              <span id="mobile-element-z" class="mobile-element-z">Z = 1</span>
+            </div>
+          </div>
+          <div class="mobile-language-switcher">
+            <button class="mobile-lang-btn active" data-lang="en">EN</button>
+            <button class="mobile-lang-btn" data-lang="fr">FR</button>
+            <button class="mobile-lang-btn" data-lang="ar">عر</button>
+            <button class="mobile-lang-btn" data-lang="kab">Tam</button>
+          </div>
+        </div>
+
+        <!-- FPS Counter -->
+        <div id="fps-counter" class="overlay-badge top-left">
+          <span id="fps-value">60</span> FPS
+          <span id="particle-count-badge" class="badge-sub">0 pts</span>
+        </div>
+
+        <!-- Measurement Tooltip -->
+        <div id="measurement-tooltip" class="measurement-overlay" style="display:none;">
+          <div class="measure-row"><span>r:</span> <span id="measure-r">0.00</span> pm</div>
+          <div class="measure-row"><span>θ:</span> <span id="measure-theta">0.00</span>°</div>
+          <div class="measure-row"><span>φ:</span> <span id="measure-phi">0.00</span>°</div>
+          <div class="measure-row"><span>|ψ|²:</span> <span id="measure-density">0.000</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT PANEL: Quantum State Info -->
+      <aside class="panel panel-right" id="panel-right">
+        <div class="panel-header">
+          <button class="panel-toggle" data-target="panel-right">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+          </button>
+          <h2 data-i18n="panel.quantumState">Quantum State</h2>
+        </div>
+        <div class="panel-body">
+
+          <!-- Element Info -->
+          <div class="info-card">
+            <h3 data-i18n="info.elementInfo">Element Information</h3>
+            <div class="info-grid">
+              <div class="info-item">
+                <span class="info-label" data-i18n="info.atomicNumber">Atomic Number</span>
+                <span id="info-z" class="info-value">1</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label" data-i18n="info.mass">Atomic Mass</span>
+                <span id="info-mass" class="info-value">1.008 u</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label" data-i18n="info.config">Configuration</span>
+                <span id="info-config" class="info-value config-text">1s¹</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label" data-i18n="info.ionization">Ionization Energy</span>
+                <span id="info-ionization" class="info-value">13.598 eV</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label" data-i18n="info.groundEnergy">Ground State Energy</span>
+                <span id="info-ground-energy" class="info-value">-13.6 eV</span>
+              </div>
+              <div class="info-item">
+                <span class="info-label" data-i18n="info.zeff">Z_eff (Slater)</span>
+                <span id="info-zeff" class="info-value">1.00</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Electron Configuration Table -->
+          <div class="info-card">
+            <h3 data-i18n="info.electronTable">Electron Configuration</h3>
+            <div class="electron-table-wrapper">
+              <table id="electron-table" class="electron-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>n</th>
+                    <th>l</th>
+                    <th>m</th>
+                    <th>s</th>
+                    <th data-i18n="info.orbital">Orbital</th>
+                  </tr>
+                </thead>
+                <tbody id="electron-table-body">
+                  <!-- Dynamically filled -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Wavefunction Viewer -->
+          <div class="info-card">
+            <h3 data-i18n="info.wavefunction">Radial Wavefunction R(r)</h3>
+            <canvas id="wavefunction-canvas" width="320" height="200"></canvas>
+            <div class="wf-info">
+              <span data-i18n="info.radialNodes">Radial nodes:</span> <span id="wf-radial-nodes">0</span>
+              <span data-i18n="info.angularNodes">Angular nodes:</span> <span id="wf-angular-nodes">0</span>
+              <span data-i18n="info.mostProbR">Most probable r:</span> <span id="wf-most-prob-r">—</span>
+            </div>
+          </div>
+
+          <!-- Transition Calculator -->
+          <div class="info-card">
+            <h3 data-i18n="info.transitions">Transition Calculator</h3>
+            <div class="transition-calc">
+              <div class="transition-row">
+                <label data-i18n="info.fromLevel">From n:</label>
+                <select id="transition-from">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3" selected>3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                </select>
+                <label data-i18n="info.toLevel">To n:</label>
+                <select id="transition-to">
+                  <option value="1">1</option>
+                  <option value="2" selected>2</option>
+                  <option value="3">3</option>
+                  <option value="4">4</option>
+                  <option value="5">5</option>
+                  <option value="6">6</option>
+                  <option value="7">7</option>
+                </select>
+              </div>
+              <button id="btn-calculate-transition" class="btn-primary" data-i18n="info.calculate">Calculate</button>
+              <div id="transition-result" class="transition-result">
+                <div class="measure-row"><span>ΔE:</span> <span id="trans-energy">—</span></div>
+                <div class="measure-row"><span>λ:</span> <span id="trans-wavelength">—</span></div>
+                <div class="measure-row"><span data-i18n="info.color">Color:</span> <span id="trans-color-swatch" class="color-swatch"></span></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </aside>
+
+    </div>
+
+    <!-- Mobile panel overlay backdrop -->
+    <div id="panel-overlay" class="panel-overlay"></div>
+
+    <!-- ─── BOTTOM: Periodic Table ─── -->
+    <div class="periodic-table-container" id="periodic-table-container">
+      <div class="periodic-table-header">
+        <h2 data-i18n="periodic.title">Periodic Table</h2>
+        <button id="btn-toggle-periodic" class="btn-sm" data-i18n="periodic.toggle">Hide</button>
+      </div>
+      <div id="periodic-table" class="periodic-table">
+        <!-- Dynamically generated -->
+      </div>
+    </div>
+
+    <!-- ─── CREDITS ─── -->
+    <footer class="credits-bar">
+      <span class="credits-text"><span data-i18n="credits.madeBy">Made by</span> <strong>Wahid Slimani</strong></span>
+      <span class="credits-links">
+        <a href="tel:+213658643819" class="credits-link" title="Phone">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.79 19.79 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/wahid.slimani/" target="_blank" rel="noopener" class="credits-link" title="Instagram">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.5" fill="currentColor" stroke="none"/></svg>
+        </a>
+        <a href="https://www.linkedin.com/in/wahid-slimani-816953224/" target="_blank" rel="noopener" class="credits-link" title="LinkedIn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </a>
+      </span>
+    </footer>
+
+  </div>
+
+  <!-- ═══ SCRIPTS — loaded after Three.js bridge is ready ═══ -->
+  <script>
+    function loadAppModules() {
+      var modules = [
+        'js/config/constants.js',
+        'js/config/elements.js',
+        'js/config/translations.js',
+        'js/utils/EventBus.js',
+        'js/utils/MathUtils.js',
+        'js/utils/ShaderLibrary.js',
+        'js/utils/PerformanceMonitor.js',
+        'js/quantum/RadialFunctions.js',
+        'js/quantum/SphericalHarmonics.js',
+        'js/quantum/QuantumNumbers.js',
+        'js/quantum/WavefunctionSolver.js',
+        'js/quantum/ProbabilityCloud.js',
+        'js/quantum/ElectronDensity.js',
+        'js/physics/AtomicPhysics.js',
+        'js/physics/SpinOrbitCoupling.js',
+        'js/physics/ZeemanEffect.js',
+        'js/physics/TransitionCalculator.js',
+        'js/rendering/MaterialLibrary.js',
+        'js/rendering/LightingRig.js',
+        'js/rendering/CloudRenderer.js',
+        'js/rendering/NucleusRenderer.js',
+        'js/rendering/PostProcessing.js',
+        'js/rendering/SceneManager.js',
+        'js/ui/LanguageManager.js',
+        'js/ui/PeriodicTableUI.js',
+        'js/ui/QuantumStatePanel.js',
+        'js/ui/WavefunctionViewer.js',
+        'js/ui/EnergyDiagram.js',
+        'js/ui/ControlPanel.js',
+        'js/interaction/CameraController.js',
+        'js/interaction/SliceViewer.js',
+        'js/interaction/MeasurementTools.js',
+        'js/main.js'
+      ];
+      modules.forEach(function(src) {
+        var s = document.createElement('script');
+        s.src = src;
+        s.async = false;
+        document.body.appendChild(s);
+      });
+    }
+
+    // Wait for Three.js bridge (ES module) to set window.__THREE_READY__
+    if (window.__THREE_READY__) {
+      loadAppModules();
+    } else {
+      window.addEventListener('three-ready', loadAppModules, { once: true });
+    }
+  </script>
+</body>
+</html>

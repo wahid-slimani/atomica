@@ -1,0 +1,270 @@
+/* ═══════════════════════════════════════
+   RESPONSIVE — Adaptive Layouts
+   ═══════════════════════════════════════ */
+
+/* ── Burger & Info buttons: hidden on desktop ── */
+.burger-btn,
+.info-btn {
+  display: none;
+}
+
+/* ── RTL Support ── */
+[dir="rtl"] {
+  direction: rtl;
+}
+
+[dir="rtl"] .panel-left {
+  order: 1;
+  border-right: none;
+  border-left: 1px solid var(--border-color);
+}
+
+[dir="rtl"] .viewport-container {
+  order: 0;
+}
+
+[dir="rtl"] .panel-right {
+  order: -1;
+  border-left: none;
+  border-right: 1px solid var(--border-color);
+}
+
+[dir="rtl"] .excitation-controls {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .btn-group {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .top-bar-left {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .top-bar-right {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .element-display {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .language-switcher {
+  flex-direction: row-reverse;
+}
+
+[dir="rtl"] .overlay-badge.top-left {
+  left: auto;
+  right: var(--sp-3);
+}
+
+/* ── Large Screens (>1600px) ── */
+@media (min-width: 1600px) {
+  :root {
+    --panel-width: 340px;
+    --periodic-height: 300px;
+  }
+
+  .element-cell {
+    min-height: 34px;
+    font-size: 10px;
+  }
+
+  .element-cell .el-symbol {
+    font-size: 12px;
+  }
+}
+
+/* ── Medium Screens (1024px - 1366px) ── */
+@media (max-width: 1366px) {
+  :root {
+    --panel-width: 260px;
+  }
+
+  .btn-toggle {
+    font-size: 10px;
+    padding: 3px 6px;
+  }
+}
+
+/* ── Small Screens / Tablets (<1024px) ── */
+@media (max-width: 1024px) {
+  :root {
+    --panel-width: 280px;
+    --periodic-height: 220px;
+  }
+
+  /* Show burger & info on tablets */
+  .burger-btn,
+  .info-btn {
+    display: flex;
+  }
+
+  /* Hide desktop panel-toggle buttons */
+  .panel-toggle {
+    display: none;
+  }
+  .panel-reopen {
+    display: none !important;
+  }
+
+  .panel-left,
+  .panel-right {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    z-index: var(--z-panels);
+    width: var(--panel-width);
+    min-width: var(--panel-width);
+    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  .panel-left {
+    left: 0;
+    transform: translateX(-100%);
+  }
+
+  .panel-left.open {
+    transform: translateX(0);
+  }
+
+  .panel-right {
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  .panel-right.open {
+    transform: translateX(0);
+  }
+
+  .panel.collapsed {
+    width: var(--panel-width);
+    min-width: var(--panel-width);
+  }
+}
+
+/* ── Mobile (<768px) ── */
+@media (max-width: 768px) {
+  :root {
+    --top-bar-height: 44px;
+    --panel-width: 85vw;
+    --periodic-height: 200px;
+  }
+
+  /* Show mobile info overlay */
+  .mobile-info-overlay {
+    display: flex;
+  }
+
+  /* Hide topbar center and language switcher on mobile */
+  .top-bar-center {
+    display: none;
+  }
+
+  .language-switcher {
+    display: none;
+  }
+
+  .top-bar {
+    padding: 0 var(--sp-2);
+    justify-content: space-between;
+  }
+
+  .top-bar-right {
+    gap: var(--sp-2);
+  }
+
+  .app-logo {
+    font-size: var(--fs-base);
+    letter-spacing: 2px;
+  }
+
+  .app-version {
+    display: none;
+  }
+
+  .panel {
+    position: fixed;
+    top: var(--top-bar-height);
+    bottom: 0;
+    width: 85vw;
+    min-width: 85vw;
+    z-index: var(--z-modal);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .panel-left {
+    left: 0;
+    transform: translateX(-100%);
+  }
+
+  .panel-right {
+    right: 0;
+    transform: translateX(100%);
+  }
+
+  .panel-left.open,
+  .panel-right.open {
+    transform: translateX(0);
+  }
+
+  /* Periodic table responsive grid */
+  .pt-grid {
+    grid-template-columns: repeat(18, minmax(16px, 1fr));
+    gap: 1px;
+  }
+
+  .pt-element {
+    min-height: 22px;
+    min-width: 16px;
+    padding: 1px 0;
+  }
+
+  .pt-element .pt-z {
+    display: none;
+  }
+
+  .pt-element .pt-sym {
+    font-size: 8px;
+  }
+
+  .pt-legend {
+    display: none;
+  }
+}
+
+/* ── Very Small (<480px) ── */
+@media (max-width: 480px) {
+  .periodic-table-container {
+    max-height: 160px;
+  }
+
+  .periodic-table {
+    max-height: calc(160px - 36px);
+  }
+
+  .pt-grid {
+    grid-template-columns: repeat(18, minmax(14px, 1fr));
+  }
+
+  .pt-element .pt-sym {
+    font-size: 7px;
+  }
+}
+
+/* ── Print Styles ── */
+@media print {
+  .panel, .top-bar, .periodic-table-container,
+  .overlay-badge, .measurement-overlay {
+    display: none !important;
+  }
+
+  .viewport-container {
+    width: 100% !important;
+  }
+
+  body {
+    background: white;
+  }
+}
