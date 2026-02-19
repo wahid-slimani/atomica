@@ -156,7 +156,9 @@
   .app-container {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    /* Use dynamic viewport height which accounts for browser UI */
+    height: 100dvh;
+    height: 100vh; /* Fallback for older browsers */
   }
 
   /* Main content should not take all space */
@@ -164,6 +166,8 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
   }
 
   /* Viewport container should fit within available space */
@@ -236,46 +240,59 @@
     flex-direction: column;
     flex-shrink: 0;
     max-height: var(--periodic-height);
-    min-height: 40px;
+    min-height: 48px;
     z-index: 100;
     position: relative;
-    /* Add safe area padding for mobile browser UI */
-    padding-bottom: env(safe-area-inset-bottom);
+    /* Minimal bottom spacing - safe area handled by parent */
+    margin-bottom: 0;
+    padding-bottom: 0;
   }
 
-  /* Make collapsed state more visible and accessible on mobile */
+  /* Make collapsed state sticky and more accessible on mobile */
   .periodic-table-container.collapsed {
-    max-height: 40px;
-    box-shadow: 0 -2px 10px rgba(0, 229, 255, 0.15);
-    border-top: 2px solid rgba(0, 229, 255, 0.3);
+    max-height: 48px;
+    position: sticky;
+    bottom: 0;
+    z-index: 200;
+    box-shadow: 0 -3px 15px rgba(0, 229, 255, 0.25);
+    border-top: 3px solid rgba(0, 229, 255, 0.5);
+    margin-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: rgba(10, 15, 35, 0.98);
+    backdrop-filter: blur(16px);
   }
 
   /* Make entire header clickable on mobile when collapsed */
   .periodic-table-container.collapsed .periodic-table-header {
     cursor: pointer;
     user-select: none;
-    -webkit-tap-highlight-color: rgba(0, 229, 255, 0.2);
-    padding: var(--sp-3) var(--sp-4);
+    -webkit-tap-highlight-color: rgba(0, 229, 255, 0.3);
+    padding: 14px var(--sp-4);
     position: relative;
+    background: linear-gradient(180deg, rgba(0, 229, 255, 0.08), transparent);
+    min-height: 48px;
+    display: flex;
+    align-items: center;
   }
 
   .periodic-table-container.collapsed .periodic-table-header:active {
-    background: rgba(0, 229, 255, 0.05);
+    background: rgba(0, 229, 255, 0.12);
   }
 
   /* Add visual indicator (chevron) on mobile when collapsed */
   .periodic-table-container.collapsed .periodic-table-header h2::before {
     content: '▲';
     display: inline-block;
-    margin-right: 8px;
+    margin-right: 10px;
     color: var(--accent-cyan);
-    font-size: 10px;
+    font-size: 14px;
     animation: bounce-up 1.5s ease-in-out infinite;
+    filter: drop-shadow(0 0 4px var(--accent-cyan));
   }
 
   @keyframes bounce-up {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-3px); }
+    0%, 100% { transform: translateY(0); opacity: 1; }
+    50% { transform: translateY(-4px); opacity: 0.7; }
   }
 
   /* Hide animation when expanded */
@@ -283,12 +300,24 @@
     content: none;
   }
 
+  /* Add tap here hint on mobile */
+  .periodic-table-container.collapsed .periodic-table-header h2::after {
+    content: ' • TAP TO OPEN';
+    font-size: 9px;
+    margin-left: 8px;
+    color: var(--accent-cyan);
+    opacity: 0.8;
+    font-weight: 500;
+    letter-spacing: 0.5px;
+  }
+
   /* Larger touch target for toggle button on mobile */
   .periodic-table-header .btn-sm {
-    min-width: 60px;
-    min-height: 32px;
+    min-width: 70px;
+    min-height: 36px;
     font-size: var(--fs-sm);
     font-weight: 600;
+    padding: 8px 12px;
   }
 
   /* Ensure credits bar is visible on mobile */
@@ -297,14 +326,20 @@
     flex-shrink: 0;
     z-index: 50;
     position: relative;
-    /* Add safe area padding for mobile browser UI */
-    padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom));
+    margin-top: auto;
+    /* Minimal bottom padding with safe area */
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
   }
 
   /* Periodic table responsive grid */
   .pt-grid {
     grid-template-columns: repeat(18, minmax(16px, 1fr));
     gap: 1px;
+  }
+
+  /* Remove bottom padding to eliminate black space on mobile */
+  .periodic-table {
+    padding: 0 var(--sp-2) var(--sp-2);
   }
 
   .pt-element {
@@ -330,15 +365,18 @@
 @media (max-width: 480px) {
   .periodic-table-container {
     max-height: 160px;
-    min-height: 44px;
+    min-height: 50px;
+    margin-bottom: 0;
   }
 
   .periodic-table-container.collapsed {
-    max-height: 44px;
+    max-height: 50px;
+    min-height: 50px;
   }
 
   .periodic-table {
-    max-height: calc(160px - 44px);
+    max-height: calc(160px - 50px);
+    padding: 0 var(--sp-2) var(--sp-1);
   }
 
   .pt-grid {
