@@ -236,17 +236,69 @@
     flex-direction: column;
     flex-shrink: 0;
     max-height: var(--periodic-height);
-    min-height: 36px;
-    z-index: 1;
+    min-height: 40px;
+    z-index: 100;
     position: relative;
+    /* Add safe area padding for mobile browser UI */
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Make collapsed state more visible and accessible on mobile */
+  .periodic-table-container.collapsed {
+    max-height: 40px;
+    box-shadow: 0 -2px 10px rgba(0, 229, 255, 0.15);
+    border-top: 2px solid rgba(0, 229, 255, 0.3);
+  }
+
+  /* Make entire header clickable on mobile when collapsed */
+  .periodic-table-container.collapsed .periodic-table-header {
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: rgba(0, 229, 255, 0.2);
+    padding: var(--sp-3) var(--sp-4);
+    position: relative;
+  }
+
+  .periodic-table-container.collapsed .periodic-table-header:active {
+    background: rgba(0, 229, 255, 0.05);
+  }
+
+  /* Add visual indicator (chevron) on mobile when collapsed */
+  .periodic-table-container.collapsed .periodic-table-header h2::before {
+    content: '▲';
+    display: inline-block;
+    margin-right: 8px;
+    color: var(--accent-cyan);
+    font-size: 10px;
+    animation: bounce-up 1.5s ease-in-out infinite;
+  }
+
+  @keyframes bounce-up {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  /* Hide animation when expanded */
+  .periodic-table-container:not(.collapsed) .periodic-table-header h2::before {
+    content: none;
+  }
+
+  /* Larger touch target for toggle button on mobile */
+  .periodic-table-header .btn-sm {
+    min-width: 60px;
+    min-height: 32px;
+    font-size: var(--fs-sm);
+    font-weight: 600;
   }
 
   /* Ensure credits bar is visible on mobile */
   .credits-bar {
     display: flex;
     flex-shrink: 0;
-    z-index: 1;
+    z-index: 50;
     position: relative;
+    /* Add safe area padding for mobile browser UI */
+    padding-bottom: calc(var(--sp-2) + env(safe-area-inset-bottom));
   }
 
   /* Periodic table responsive grid */
@@ -278,10 +330,15 @@
 @media (max-width: 480px) {
   .periodic-table-container {
     max-height: 160px;
+    min-height: 44px;
+  }
+
+  .periodic-table-container.collapsed {
+    max-height: 44px;
   }
 
   .periodic-table {
-    max-height: calc(160px - 36px);
+    max-height: calc(160px - 44px);
   }
 
   .pt-grid {
@@ -290,6 +347,15 @@
 
   .pt-element .pt-sym {
     font-size: 7px;
+  }
+  
+  /* Ensure header is more prominent on very small screens */
+  .periodic-table-header {
+    padding: var(--sp-3) var(--sp-3);
+  }
+  
+  .periodic-table-header h2 {
+    font-size: 11px;
   }
 }
 

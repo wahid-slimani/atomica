@@ -298,16 +298,61 @@ const PeriodicTableUI = (function() {
 
   function setupCollapse() {
     const toggle = document.getElementById('btn-toggle-periodic');
-    if (!toggle) return;
+    const section = document.getElementById('periodic-table-container');
+    const header = document.querySelector('.periodic-table-header');
+    
+    if (!toggle || !section) return;
 
-    toggle.addEventListener('click', function() {
-      const section = document.getElementById('periodic-table-container');
-      if (!section) return;
-      var isCollapsed = section.classList.toggle('collapsed');
-      this.textContent = isCollapsed
+    // Function to toggle periodic table
+    function togglePeriodicTable(e) {
+      // Only target clicks on toggle button or header when collapsed (for mobile)
+      const isCollapsed = section.classList.contains('collapsed');
+      const isHeaderClick = e && e.target.closest('.periodic-table-header') && e.target.closest('.periodic-table-header') === header;
+      const isToggleClick = e && e.target.closest('#btn-toggle-periodic');
+      
+      // On mobile (width < 768), allow clicking anywhere on header when collapsed
+      const isMobile = window.innerWidth < 768;
+      
+      if (!isToggleClick && !isCollapsed) {
+        // If not toggle button and not collapsed, ignore (unless it's the toggle button)
+        if (!e.target.closest('#btn-toggle-periodic')) return;
+      }
+      
+      if (isCollapsed && isMobile && isHeaderClick && !isToggleClick) {
+        // Allow header click on mobile when collapsed
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      
+      var newCollapsed = section.classList.toggle('collapsed');
+      toggle.textContent = newCollapsed
+        ? LanguageManager.t('periodic.show')
+        : LanguageManager.t('periodic.toggle');
+    }
+
+    // Toggle button click
+    toggle.addEventListener('click', function(e) {
+      e.stopPropagation();
+      const newCollapsed = section.classList.toggle('collapsed');
+      this.textContent = newCollapsed
         ? LanguageManager.t('periodic.show')
         : LanguageManager.t('periodic.toggle');
     });
+    
+    // Make header clickable on mobile when collapsed
+    if (header) {
+      header.addEventListener('click', function(e) {
+        const isCollapsed = section.classList.contains('collapsed');
+        const isMobile = window.innerWidth < 768;
+        const isToggleButton = e.target.closest('#btn-toggle-periodic');
+        
+        // Only toggle on header click when collapsed and on mobile (and not clicking the button itself)
+        if (isCollapsed && isMobile && !isToggleButton) {
+          section.classList.remove('collapsed');
+          toggle.textContent = LanguageManager.t('periodic.toggle');
+        }
+      });
+    }
   }
 
   /**
